@@ -41,8 +41,8 @@ sources" below).
 composer require omnipack/video
 ```
 
-Stable releases follow semantic versioning: this installs the latest 3.x, with omnisense/omnibase 7.0 or later
-on Symfony (omnibridge/symfony) and Doctrine ORM (DoctrineBundle), omnipack/admin for the back office. No `minimum-stability` setting is needed.
+Stable releases follow semantic versioning: this installs the latest 3.x, with omnisense/omnibase 7.2 or later
+on Symfony (omnibridge/symfony), with omnibridge/doctrine (Doctrine ORM) or omnibridge/eloquent as the site chooses, omnipack/admin for the back office. No `minimum-stability` setting is needed.
 
 Under Symfony, register the bundle (and glitchr/typesense-bundle when it is installed: it is suggested, the
 database answers the search without it) and its pages, then create its tables:
@@ -64,6 +64,11 @@ video_controller:
 ```sh
 bin/console make:migration && bin/console doctrine:migrations:migrate
 ```
+
+With omnibridge/eloquent instead of Doctrine, `bin/console omnibridge:schema:create` makes the tables on an empty
+database and `bin/console omnibridge:schema:update --force` brings them up to date after an upgrade. The bundle
+requires no Doctrine package: the persistence is the site's choice (with omnibridge/doctrine, the site requires
+doctrine/orm and doctrine/doctrine-bundle itself).
 
 First use: signed in, open `/lien` to add a film by its address, or `/envoyer` to send one (that one needs tusd and
 an ffmpeg worker: [docs/installation.md](docs/installation.md), [docs/upload.md](docs/upload.md)).

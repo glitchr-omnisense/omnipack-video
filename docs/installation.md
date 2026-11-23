@@ -44,6 +44,11 @@ Then a migration (`doctrine:migrations:diff`, `migrate`): the tables
 `video_subscription`, `video_comment`, `video_watch`, `video_playlist`,
 `video_playlist_item`, `video_related`.
 
+With omnibridge/eloquent instead of Doctrine, `bin/console omnibridge:schema:create` makes the tables on an empty
+database and `bin/console omnibridge:schema:update --force` brings them up to date after an upgrade. The bundle
+requires no Doctrine package: the persistence is the site's choice (with omnibridge/doctrine, the site requires
+doctrine/orm and doctrine/doctrine-bundle itself).
+
 ## The layout
 
 The player lives **outside** what transparent.js swaps (`#content`):

@@ -16,11 +16,10 @@
     },
     "require": {
         "php": "^8.2",
-        "doctrine/orm": "^2.15|^3.0",
-        "doctrine/doctrine-bundle": "^2.11|^3.0",
-        "omnibridge/symfony": "^3.0",
-        "omnisense/omnibase": "^7.0",
+        "doctrine/collections": "^3.1",
+        "omnibridge/symfony": "^3.2",
         "omnipack/admin": "^2.0",
+        "omnisense/omnibase": "^7.2",
         "symfony/config": "^7.0|^8.0",
         "symfony/dependency-injection": "^7.0|^8.0",
         "symfony/form": "^7.0|^8.0",
@@ -33,16 +32,21 @@
         "symfony/twig-bundle": "^7.0|^8.0"
     },
     "require-dev": {
+        "doctrine/doctrine-bundle": "^2.11|^3.0",
+        "doctrine/orm": "^2.15|^3.0",
         "glitchr/typesense-bundle": "^2.0",
         "omnibridge/doctrine": "^3.0|^4.0",
-        "omnibridge/eloquent": "^2.0",
+        "omnibridge/eloquent": "^2.2",
         "phpunit/phpunit": "^11.0|^12.0",
-        "symfony/clock": "^6.2|^7.0|^8.0"
+        "symfony/clock": "^6.2|^7.0|^8.0",
+        "symfony/framework-bundle": "^6.4|^7.0|^8.0"
     },
     "replace": {
         "omnibase/video": "self.version"
     },
     "suggest": {
+        "omnibridge/doctrine": "The persistence on Doctrine's ORM (base.persistence: doctrine): the bundle reads and writes through it",
+        "omnibridge/eloquent": "The persistence on Illuminate's database (base.persistence: eloquent): the bundle reads and writes through it",
         "glitchr/typesense-bundle": "^2.0: the search on a Typesense server (the \"video\" mapping, docs/search.md); without it the database answers the search",
         "ffmpeg": "The ffmpeg and ffprobe binaries on the worker transcode the uploads (HLS fMP4, poster, storyboard).",
         "tusproject/tusd": "The resumable upload server the studio sends files to (docs/upload.md).",
