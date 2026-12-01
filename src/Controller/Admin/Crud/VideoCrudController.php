@@ -2,7 +2,6 @@
 
 namespace Base\Video\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Controller\AbstractCrudController;
@@ -21,10 +20,6 @@ use Base\Field\TextField;
 use Base\Video\Controller\Admin\OpenToEditorsTrait;
 use Base\Video\Entity\Channel;
 use Base\Video\Entity\Video;
-use Base\Video\Service\Moderation;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Contracts\Service\Attribute\Required;
 
 /**
  * The films, all of them: their state and processing, who sent them, their
@@ -35,14 +30,6 @@ use Symfony\Contracts\Service\Attribute\Required;
 class VideoCrudController extends AbstractCrudController
 {
     use OpenToEditorsTrait;
-
-    private Moderation $moderation;
-
-    #[Required]
-    public function setVideoServices(Moderation $moderation): void
-    {
-        $this->moderation = $moderation;
-    }
 
     public static function getEntityFqcn(): string
     {
@@ -98,33 +85,5 @@ class VideoCrudController extends AbstractCrudController
         }
 
         return $actions;
-    }
-
-    /** A reason first (the DSA's statement of reasons, sent to the authors), then down. */
-    #[AdminAction('/{entityId}/takedown', methods: ['GET', 'POST'], csrf: false)]
-    public function takedown(Request $request, string $entityId): Response
-    {
-        /** @var Video $video */
-        $video = $this->findEntity($entityId);
-        $reason = trim((string) $request->request->get('reason', ''));
-        if ($request->isMethod('POST') && $this->isCsrfTokenValid('video-takedown', (string) $request->request->get('_token')) && '' !== $reason) {
-            $this->moderation->takeDown($video, $reason);
-            $this->addFlash('success', '@video.admin.video.flash.taken_down');
-
-            return $this->redirectToIndex();
-        }
-
-        return $this->renderCrud('@Video/admin/video/takedown.html.twig', ['video' => $video, 'reasons' => Moderation::REASONS]);
-    }
-
-    #[AdminAction('/{entityId}/restore')]
-    public function restore(string $entityId): Response
-    {
-        /** @var Video $video */
-        $video = $this->findEntity($entityId);
-        $this->moderation->restore($video);
-        $this->addFlash('success', '@video.admin.video.flash.restored');
-
-        return $this->redirectToIndex();
     }
 }

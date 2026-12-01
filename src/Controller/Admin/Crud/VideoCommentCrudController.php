@@ -2,7 +2,6 @@
 
 namespace Base\Video\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Controller\AbstractCrudController;
@@ -17,7 +16,6 @@ use Base\Field\TextareaField;
 use Base\Field\TextField;
 use Base\Video\Controller\Admin\OpenToEditorsTrait;
 use Base\Video\Entity\VideoComment;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Moderating the comments under the films: what waits, what is online,
@@ -68,34 +66,5 @@ class VideoCommentCrudController extends AbstractCrudController
         }
 
         return $actions;
-    }
-
-    #[AdminAction('/{entityId}/approve')]
-    public function approve(string $entityId): Response
-    {
-        return $this->moderate($entityId, fn (VideoComment $c) => $c->approve(), '@video.admin.comment.flash.approved');
-    }
-
-    #[AdminAction('/{entityId}/spam')]
-    public function spam(string $entityId): Response
-    {
-        return $this->moderate($entityId, fn (VideoComment $c) => $c->markAsSpam()->setPinned(false), '@video.admin.comment.flash.spam');
-    }
-
-    #[AdminAction('/{entityId}/trash')]
-    public function trash(string $entityId): Response
-    {
-        return $this->moderate($entityId, fn (VideoComment $c) => $c->trash()->setPinned(false), '@video.admin.comment.flash.trashed');
-    }
-
-    private function moderate(string $entityId, callable $change, string $flash): Response
-    {
-        /** @var VideoComment $comment */
-        $comment = $this->findEntity($entityId);
-        $change($comment);
-        $this->unitOfWork->flush();
-        $this->addFlash('success', $flash);
-
-        return $this->redirectToIndex();
     }
 }

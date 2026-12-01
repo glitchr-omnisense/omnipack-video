@@ -2,6 +2,10 @@
 
 ## 3.1.0
 
+- The back office's actions are pages of their own (omnipack/admin 2.2's `#[CrudAction]`, required):
+  `Controller\Admin\Video\Takedown`, `Restore` (with `Service\Moderation`) and `VideoComment\Approve`, `Spam`, `Trash`
+  (`ModeratesComment`). `VideoCrudController::setVideoServices()` is gone. Routes, addresses, tokens and permissions
+  unchanged.
 Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
 omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2). Nothing changes in its code.
 
