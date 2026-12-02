@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+- The release of 3.1.0: PHPStan leaves src/Demo out (omnibridge/demo's interface, not installed by the CI).
+
 ## 3.1.0
 
 Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
