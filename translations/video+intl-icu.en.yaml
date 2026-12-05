@@ -13,6 +13,9 @@ player:
     speed: 'Speed'
     quality: 'Quality'
     cinema: 'Cinema mode'
+    detach: 'Detach the video into the corner'
+    attach: 'Put the video back in the page'
+    here: 'Play here'
     embed:
         play: 'Play the {platform} video'
         consent: '{platform}''s player sets its own cookies: it only loads with your consent ("External players").'

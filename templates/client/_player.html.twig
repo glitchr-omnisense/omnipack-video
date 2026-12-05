@@ -38,6 +38,8 @@
          {% if resume ?? false %}data-resume="{{ resume }}"{% endif %}
          {% if autoplay ?? false %}data-autoplay{% endif %}>
         {% if video.poster %}<img class="video-stage-poster" src="{{ video.poster }}" alt="" loading="eager">{% endif %}
+        {# Shown by the player: this film waits while another plays (is-offered), or plays in the corner (is-away). #}
+        <button type="button" class="video-stage-here" data-video-here><i class="fa-solid fa-play" aria-hidden="true"></i> <span>{{ 'player.here'|trans }}</span></button>
         <noscript><video controls preload="none" poster="{{ video.poster }}" src="{{ src }}"></video></noscript>
     </div>
 {% else %}

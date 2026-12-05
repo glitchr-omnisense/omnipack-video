@@ -17,7 +17,7 @@
 {% block content %}
 <div class="video-watch">
     <div class="video-watch-stage">
-        {% include '@Video/client/_player.html.twig' with {video: video, resume: resume, source: source} %}
+        {% include '@Video/client/_player.html.twig' with {video: video, resume: resume, source: source, autoplay: true} %}
     </div>
 
     <div class="video-watch-main">

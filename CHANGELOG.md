@@ -1,5 +1,20 @@
 # Changelog
 
+## 3.2.0
+
+The player moves where the visitor wants it, and no longer stops a film behind their back.
+
+- A stage of another film no longer replaces the film that is playing: it goes on in the corner, and the stage offers
+  its own with a "Play here" button (`[data-video-here]`, `.video-stage.is-offered`). A stage that starts by itself
+  (`autoplay: true`) still takes over; the film's page (`watch.html.twig`) now does, so a film the visitor picks
+  plays. Such a start is asked again once the film can play (a `play()` sent while it loads is dropped).
+- A detach button in the dock (`[data-video-detach]`): the film goes to the corner while its stage stays in the page
+  (`.is-away` on both); "Play here" or the corner's `[data-video-attach]` brings it back. Paused in the corner, the
+  mini-player stays until closed; closed while its stage is in the page, it goes back there.
+- The dock glides between the stage, the corner and the wide view; full screen comes forward and lands
+  (`.video-dock.is-landing`). `prefers-reduced-motion` turns both off.
+- New words: `player.detach`, `player.attach`, `player.here` (fr, en).
+
 ## 3.1.1
 
 - The release of 3.1.0: PHPStan leaves src/Demo out (omnibridge/demo's interface, not installed by the CI).

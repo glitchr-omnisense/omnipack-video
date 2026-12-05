@@ -16,9 +16,18 @@
  * to play. On each page (load, transparent:load) the player looks for a stage:
  *
  *   - the film it already plays: it lays itself over the stage again;
- *   - another film: it loads it there;
+ *   - another film while nothing plays, or a stage that starts by itself
+ *     (data-autoplay: the film the visitor just chose): it loads it there;
+ *   - another film while one plays: the one playing goes on in the corner,
+ *     the stage keeps its poster and a [data-video-here] button to play it;
  *   - no stage and a film playing: it shrinks into the corner (mini-player);
  *   - no stage and nothing playing: it hides.
+ *
+ * The visitor moves it too: [data-video-detach] sends the film to the corner
+ * while they read the page (the stage's [data-video-here], or the corner's
+ * [data-video-attach], brings it back), [data-video-cinema] widens the stage
+ * (html.video-cinema: the page's own layout says what wide means). It glides
+ * from one place to the next rather than jumping.
  *
  * It sends the beacons the views are counted from (Service\Views): start,
  * progress every ten seconds and on pause, end - the seconds really played,
@@ -66,6 +75,8 @@ import Prefetch from './prefetch.js';
 var dock, controller, stage, current = null, beacon = null, layoutTimer = null, resizeObserver = null;
 var leaveMediaPlay = null;
 var started = false;
+// detached: the visitor sent the film to the corner, its stage still in the page. mode: where the dock last stood.
+var detached = false, mode = '';
 var engines = {}, engine = null;
 
 function $(selector, root) { return (root || document).querySelector(selector); }
@@ -136,10 +147,31 @@ function store(key, value) {
 
 // ── Where the dock stands ─────────────────────────────────────────────
 
+function rectOf(el) { var r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; }
+
+/** The dock glides from where it stood to where it stands now (same film, another place). */
+function glide(from) {
+    if (!from || !dock.animate || dock.hidden) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var to = rectOf(dock);
+    if (!to.width || !to.height || !from.width || !from.height) return;
+    var dx = from.left - to.left, dy = from.top - to.top, sx = from.width / to.width, sy = from.height / to.height;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(sx - 1) < .02 && Math.abs(sy - 1) < .02) return;
+    dock.animate([
+        { transformOrigin: '0 0', transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')' },
+        { transformOrigin: '0 0', transform: 'none' }
+    ], { duration: 340, easing: 'cubic-bezier(.2, .7, .2, 1)' });
+}
+
 function place() {
     if (!dock) return;
+    var from = dock.hidden ? null : rectOf(dock), was = mode;
     dock.classList.toggle('is-playing', playing());
-    if (stage && document.body.contains(stage)) {
+    var onPage = !!(stage && document.body.contains(stage));
+    if (!onPage) detached = false;
+    dock.classList.toggle('is-away', detached);
+    if (onPage) stage.classList.toggle('is-away', detached);
+    if (onPage && !detached) {
         var rect = stage.getBoundingClientRect();
         dock.classList.remove('is-mini');
         dock.classList.add('is-attached');
@@ -148,17 +180,22 @@ function place() {
         dock.style.left = (rect.left + window.scrollX) + 'px';
         dock.style.width = rect.width + 'px';
         dock.style.height = rect.height + 'px';
-        return;
-    }
-    dock.classList.remove('is-attached');
-    dock.style.top = dock.style.left = dock.style.width = dock.style.height = '';
-    if (current && playing()) {
-        dock.classList.add('is-mini');
-        dock.hidden = false;
+        mode = 'stage' + (document.documentElement.classList.contains('video-cinema') ? '+cinema' : '');
     } else {
-        dock.classList.remove('is-mini');
-        dock.hidden = true;
+        dock.classList.remove('is-attached');
+        dock.style.top = dock.style.left = dock.style.width = dock.style.height = '';
+        // In the corner while it plays; paused there, it stays there until closed.
+        if (current && (playing() || detached || was === 'mini')) {
+            dock.classList.add('is-mini');
+            dock.hidden = false;
+            mode = 'mini';
+        } else {
+            dock.classList.remove('is-mini');
+            dock.hidden = true;
+            mode = '';
+        }
     }
+    if (was && mode && was !== mode) glide(from);
 }
 
 function watchLayout() {
@@ -175,11 +212,22 @@ function watchLayout() {
 
 // ── Loading a film ────────────────────────────────────────────────────
 
-function mount(next) {
+function mount(next, take) {
     var data = next.dataset;
-    stage = next;
     var same = current && current.id === data.id;
+    // Another film's stage never interrupts the one playing, unless it is the film the visitor just chose.
+    if (!same && playing() && data.autoplay === undefined && !take) {
+        stage = null;
+        next.classList.add('is-offered');
+        place();
+        watchLayout();
+        return;
+    }
+    next.classList.remove('is-offered');
+    stage = next;
+    detached = false;
     if (!same) load(data);
+    if (take && engine) { engine.autostart = true; if (engine.paused()) engine.play(); }
     if (data.cinema !== undefined) cinema(store('video.cinema') === '1');
     place();
     watchLayout();
@@ -199,9 +247,15 @@ function load(data) {
 
     var start = startAt(data);
     listen(engine, beacon, current);
-    engine.on('ready', function () { if (start !== null) engine.seek(start); });
+    // A film that starts by itself is asked again once it can play: a play() sent while it loads is dropped by the browser.
+    var loaded = engine;
+    loaded.autostart = data.autoplay !== undefined;
+    engine.on('ready', function () {
+        if (start !== null) loaded.seek(start);
+        if (loaded.autostart && loaded === engine && loaded.paused()) loaded.play();
+    });
     engine.load(data);
-    if (data.autoplay !== undefined) engine.play();
+    if (loaded.autostart) engine.play();
 }
 
 /** ?t= first, then the member's place on the server, then this browser's; not too near either end. */
@@ -291,6 +345,8 @@ function flushBeacon(event) {
 function cinema(on) {
     document.documentElement.classList.toggle('video-cinema', !!on);
     store('video.cinema', on ? '1' : '0');
+    // The page's layout changes at once: the dock glides to its new place.
+    place();
     setTimeout(place, 50);
 }
 
@@ -304,6 +360,21 @@ function clicks(e) {
     }
     var prefetch = e.target.closest('[data-video-prefetch]');
     if (prefetch) { e.preventDefault(); prefetchClick(prefetch); return; }
+    if (e.target.closest('[data-video-detach]')) {
+        if (stage && current) { detached = true; place(); }
+        return;
+    }
+    if (e.target.closest('[data-video-attach]')) {
+        if (stage && detached) { detached = false; place(); stage.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        return;
+    }
+    var here = e.target.closest('[data-video-here]');
+    if (here) {
+        var wanted = here.closest('[data-video-player]');
+        if (wanted && wanted === stage) { detached = false; place(); if (engine && engine.paused()) engine.play(); }
+        else if (wanted && controller) mount(wanted, true);
+        return;
+    }
     if (e.target.closest('[data-video-cinema]')) { cinema(!document.documentElement.classList.contains('video-cinema')); return; }
     var share = e.target.closest('[data-video-share]');
     if (share) {
@@ -322,8 +393,10 @@ function clicks(e) {
     if (e.target.closest('[data-video-dock-close]')) {
         if (engine) engine.pause();
         flushBeacon('progress');
-        dock.hidden = true;
-        dock.classList.remove('is-mini');
+        // Its stage is in the page: it goes back there; else it leaves the corner.
+        detached = false;
+        mode = '';
+        place();
         return;
     }
     if (e.target.closest('[data-video-dock-toggle]')) {
@@ -439,6 +512,13 @@ var VideoPlayer = {
         // media.js may be a deferred script further down the page (the dock links it): joined now, or once the page is read.
         if (!joinMediaPlay()) document.addEventListener('DOMContentLoaded', joinMediaPlay, { once: true });
         window.addEventListener('resize', place);
+        // Back from full screen: the dock lands (the stylesheet's is-landing) instead of snapping into the page.
+        document.addEventListener('fullscreenchange', function () {
+            if (document.fullscreenElement) return;
+            dock.classList.add('is-landing');
+            setTimeout(function () { dock.classList.remove('is-landing'); }, 400);
+            place();
+        });
         window.addEventListener('transparent:load', scan);
         window.addEventListener('pagehide', function () { flushBeacon('progress'); });
         document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushBeacon('progress'); });

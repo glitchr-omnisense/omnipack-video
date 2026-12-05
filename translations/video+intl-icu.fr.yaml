@@ -13,6 +13,9 @@ player:
     speed: 'Vitesse'
     quality: 'Qualité'
     cinema: 'Mode cinéma'
+    detach: 'Détacher la vidéo dans le coin'
+    attach: 'Remettre la vidéo dans la page'
+    here: 'Lire ici'
     embed:
         play: 'Lire la vidéo {platform}'
         consent: 'Le lecteur de {platform} dépose ses propres cookies : il ne se charge qu’avec votre accord (« Lecteurs externes »).'

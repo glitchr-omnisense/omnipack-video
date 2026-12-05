@@ -18,10 +18,24 @@ visit. On each page (`load`, `transparent:load`) `assets/player.js` looks
 for a stage:
 
 - the film it already plays: it lays itself over the stage again;
-- another film: it loads it there;
+- another film while nothing plays, or a stage that starts by itself
+  (`autoplay: true`, as the film's own page: the visitor just chose it): it
+  loads it there;
+- another film while one plays: the one playing goes on in the corner; the
+  stage keeps its poster and a "Play here" button (`[data-video-here]`,
+  `.video-stage.is-offered`);
 - no stage and a film playing: it shrinks into a corner (the mini-player:
-  title, play/pause, close);
+  title, play/pause, close) and stays there, paused too, until closed;
 - no stage, nothing playing: it hides.
+
+The visitor moves it as well. The dock's `[data-video-detach]` button sends
+the film to the corner while they read the page (`.video-dock.is-away`,
+`.video-stage.is-away`); the stage's "Play here" or the corner's
+`[data-video-attach]` brings it back. `[data-video-cinema]` widens the stage
+(`html.video-cinema`): the film's page spans its two columns, and a site
+styles what wide means for its own stages. From one place to the next the
+dock glides (`prefers-reduced-motion` respected); into full screen and back
+it comes forward and lands.
 
 It resumes (`?t=` first, then the member's place on the server, then this
 browser's), seeks on `a[data-seek]` (the comments' and descriptions'
